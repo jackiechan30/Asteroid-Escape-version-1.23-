@@ -1,0 +1,120 @@
+// ===============================
+// Asteroid Escape - Game Lab
+// ===============================
+
+// ---------- Variables ----------
+var player;
+var asteroids;
+var score = 0;
+var gameState = "play";
+
+// ---------- Setup ----------
+function setup() {
+  createCanvas(400, 400);
+
+  // Player sprite
+  player = createSprite(200, 350, 30, 30);
+  player.shapeColor = "cyan";
+
+  // Asteroid group
+  asteroids = new Group();
+
+  score = 0;
+  gameState = "play";
+}
+
+// ---------- Draw Loop ----------
+function draw() {
+  background("black");
+
+  if (gameState === "play") {
+    playGame();
+  } else if (gameState === "end") {
+    endGame();
+  }
+
+  drawSprites();
+  drawUI();
+}
+
+// ---------- Game Logic ----------
+function playGame() {
+
+  // Player movement
+  if (keyDown("left")) {
+    player.x -= 5;
+  }
+  if (keyDown("right")) {
+    player.x += 5;
+  }
+  if (keyDown("up")) {
+    player.y -= 5;
+  }
+  if (keyDown("down")) {
+    player.y += 5;
+  }
+
+  // Keep player on screen
+  player.x = constrain(player.x, 15, 385);
+  player.y = constrain(player.y, 15, 385);
+
+  // Spawn asteroids
+  if (frameCount % 30 === 0) {
+    spawnAsteroid();
+  }
+
+  // Move asteroids
+  for (var i = 0; i < asteroids.length; i++) {
+    asteroids[i].y += asteroids[i].speed;
+
+    // Remove asteroids that leave screen
+    if (asteroids[i].y > 420) {
+      asteroids[i].remove();
+      score += 1;
+    }
+  }
+
+  // Collision detection
+  if (player.overlap(asteroids)) {
+    gameState = "end";
+  }
+}
+
+// ---------- Spawn Asteroids ----------
+function spawnAsteroid() {
+  var asteroid = createSprite(random(20, 380), -20, 20, 20);
+  asteroid.shapeColor = "gray";
+  asteroid.speed = random(3, 7);
+  asteroids.add(asteroid);
+}
+
+// ---------- End Screen ----------
+function endGame() {
+  fill("white");
+  textSize(30);
+  textAlign(CENTER);
+  text("GAME OVER", 200, 170);
+
+  textSize(16);
+  text("Final Score: " + score, 200, 210);
+  text("Press R to Restart", 200, 240);
+
+  // Stop asteroids
+  for (var i = 0; i < asteroids.length; i++) {
+    asteroids[i].velocityY = 0;
+  }
+
+  // Restart
+  if (keyDown("r")) {
+    asteroids.removeSprites();
+    setup();
+  }
+}
+
+// ---------- UI ----------
+function drawUI() {
+  fill("white");
+  textSize(14);
+  textAlign(LEFT);
+  text("Score: " + score, 10, 20);
+}
